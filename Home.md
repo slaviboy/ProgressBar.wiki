@@ -17,8 +17,14 @@ The problem lies on the fact that clipping a path or shape in android has no ant
 # ProgressBar
 ProgressBar class extend the ImageView class and overrides the onDraw() method, to make a clipping mask over the canvas from a clip path, that was previously generated. A new clip path is generated each time the loading percentage is change using the property **percentage** . The clip path is a rectangle with round corners, each corner has it separate value that can be set by the user. That way round corners will be applied only to the one you choose. Using the [clipPath](https://developer.android.com/reference/android/graphics/Canvas#clipPath(android.graphics.Path)) method, no antialiasing is applied that way edges surrounding the path are not smoothed out. That is why there is a another class ProgressBarAntiAlias that uses some technique to use the antialiasing from the [Paint](https://developer.android.com/reference/android/graphics/Paint) class.
 
+* **advantages** - faster, use it when you need better performance
+* **disadvantages** - does not support anti-aliasing
+
 # ProgressBarAntiAlias
 ProgressBarAntiAlias class extend the ProgressBar class and also overrides the onDraw() method, but it uses three bitmaps that are locked in with three separate canvases. That way everything that is being draw on to those canvases are also drawn on to there corresponding bitmaps. The first is the **backgroundBitmap**, it has the background animated screenshot, from the super class. The second is the **clipBitmap**, it has the clip path that was previously genereted from the current loading percentage drawn. And the third one it for rendering the result of the clipping between the background and clip bitmaps. Then the third bitmap is draw on the original canvas from the onDraw method.
+
+* **advantages** - support anti-aliasing
+* **disadvantages** - slower, use it when you need better quality
 
 # Properties
 The ProgressBar has some custom properties, that can be set either using xml or Java/Kotlin. The available properties are show below:
@@ -30,13 +36,46 @@ The ProgressBar has some custom properties, that can be set either using xml or 
 * **bottom_left_corner_radius** - set bottom left corner radius
 * **start_animation** - shows whether the stripe animation should auto start
  
-## Color/Design
-There are nine pre-made, vectors with animations for different color models. The color models that are available are: 
+# Color/Design
+
+### Color
+There are nine pre-made, vectors with animations for different color models. Color models that are available: 
 **black**, **red**, **green**, **yellow**, **orange**, **pink**, **purple**, **blue** and **light green**
+For changing the color of the progress bar the attribute **srcCompat** is used. All color models are available in the **./res/drawable** folder. 
+  
+Here is an example of setting the color to green using the srcCompat attribute:
+```xml
+app:srcCompat="@drawable/green_progress_bar"
+```
 
-If you don`t want to use any of the pre-made models you could create your own custom progress bar with different color, stripe speed and angle by creating a new xml files, and set the changes you would like to have. Down below are the steps you need to follow to create your own custom progress bar.
+### Corner Radius
+To change all four corner with the same value use the attribute: **corner_radius**. For individual corners, use any of the four corner attributes, for single corner: 
+* **top_left_corner_radius**
+* **top_right_corner_radius**
+* **bottom_right_corner_radius** 
+* **bottom_left_corner_radius**   
+If round background is used, make sure the corner radii matches the one on your progress bar.
 
-### First create xml file in your drawable folder **./res/drawable/custom_progress_bar.xml** and then paste this cxml code:
+Here is an example of setting the left corner radii attributes:
+```xml
+app:top_left_corner_radius="50dp"
+app:bottom_left_corner_radius="50dp"
+```
+
+### Animation
+To start the stripe animation on view inflation, and not start it manually with the start() method, use the attribute **start_animation**
+
+Here is an example of setting the auto start attribute:
+```xml
+app:start_animation="true" 
+```
+
+# Custom Progress Bar
+
+If you don`t want to use any of the pre-made models you could create your own custom progress bar with different color, stripe speed and angle by creating a new xml files, and set the required changes you like. Down below are the steps you need to follow to create your own custom progress bar.
+
+### Create your custom progress bar  
+First create xml file in your drawable folder **./res/drawable/custom_progress_bar.xml** and then paste this xml code:
 ```xml
 <?xml version="1.0" encoding="utf-8"?>
 <animated-vector
@@ -129,13 +168,29 @@ To change the color for the progress bar, change the gradient color stops
 
  To lean more about how the animation works you can watch this [VIDEO](https://youtu.be/fgbl34me3kk?t=589) from Google.
 
-### Now you need to create your progress bar, the same way as with the pre-made one.
+### Background with round corners  
+You can create a background with round corners using shape, that way there will be a background behind the progress bar. To make a round background create new xml file in yout **./res/drawable** folder. There you can specify the color, you can create solid color or use gradient it all to your choice. Make sure to match the corner radii for the background and for the progress bar it self.
+
+Here is a example of creating a custom round background **./res/drawable/custom_background.xml**  
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#1B1B1B"/>
+    <corners android:bottomRightRadius="100dp" android:bottomLeftRadius="100dp"
+        android:topLeftRadius="100dp" android:topRightRadius="100dp"/>
+</shape>
+```
+Then include your background with the **background** attribute of your progress bar. You can use the padding property to set the background size over the progress bar.
+
+### Include in your project
+Now you can include your custom progress bar, the same way as with the pre-made one.
 Just paste this xml code in you main activity layout file
 
 ```xml
  <com.slaviboy.progressbar.ProgressBar
       android:id="@+id/progress_bar"
       android:layout_width="200dp"
+      android:background="@drawable/custom_background"
       android:layout_height="wrap_content"
       android:adjustViewBounds="true"
       android:scaleType="centerCrop" 
@@ -149,12 +204,12 @@ Just paste this xml code in you main activity layout file
       app:srcCompat="@drawable/custom_progress_bar" />
 ```
 
-### Now you can change your loading percentage with the **percentage** property
+### Change loading percentage with the **percentage** property
 
 Here is an example using Kotlin
 
 ```Kotlin
    // set loading percentage to 75
    val progressBar : ProgressBar = findViewById(R.id.progress_bar)
-   progressBar.percentage = 75
+   progressBar.percentage = 75.0f
 ```
