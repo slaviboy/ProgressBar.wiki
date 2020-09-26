@@ -1,7 +1,7 @@
 # Progress Bars Android
 Here you can find more about customizing your progress bar, and how to use the library as a whole
 
- <img src="https://github.com/slaviboy/ProgressBar/blob/master/screens/progressbars.png" width="300" height="auto">
+ <img src="https://github.com/slaviboy/ProgressBar/blob/master/screens/home.gif" width="300" height="auto">
  
 ## About
 The library is made out of two classes representing two types of progress bars
